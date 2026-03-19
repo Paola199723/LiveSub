@@ -1,0 +1,188 @@
+```
+╔═══════════════════════════════════════════════════════════════════════════╗
+║          GENERADOR DE SUBTÍTULOS EN TIEMPO REAL - ARQUITECTURA            ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    CAPA DE PRESENTACIÓN (WPF - XAML)                     │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│  ┌──────────────────────────┐       ┌─────────────────────────────┐    │
+│  │  SettingsWindow          │       │ SubtitleOverlayWindow       │    │
+│  ├──────────────────────────┤       ├─────────────────────────────┤    │
+│  │ • Selector idioma        │       │ • Texto subtítulo (grande)  │    │
+│  │ • Selector modo          │       │ • Idioma detectado          │    │
+│  │ • Dispositivo audio      │       │ • Botón cerrar              │    │
+│  │ • Velocidad actualización│       │ • Draggable                 │    │
+│  │ • Tamaño ventana         │       │ • Always on top             │    │
+│  │ • Opacidad              │       │ • Semi-transparente         │    │
+│  │ • Botones: Iniciar/Stop │       │                             │    │
+│  └──────────────────────────┘       └─────────────────────────────┘    │
+│           │ DataBinding                       │ DataBinding              │
+│           ↓                                    ↓                         │
+└───────────────────────────────────────────────────────────────────────────┘
+           │
+           ↓
+┌─────────────────────────────────────────────────────────────────────────┐
+│                   CAPA DE VIEWMODELS (Lógica de Presentación)            │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│  ┌──────────────────────────┐       ┌─────────────────────────────┐    │
+│  │ SettingsViewModel        │       │SubtitleOverlayViewModel    │    │
+│  ├──────────────────────────┤       ├─────────────────────────────┤    │
+│  │ • SelectedLanguage       │       │ • CurrentSubtitle           │    │
+│  │ • SelectedMode           │       │ • DetectedLanguage          │    │
+│  │ • UpdateInterval         │       │ • HandleTranscriptionAsync  │    │
+│  │ • IsCapturing            │       │ • Aplicar traducción        │    │
+│  │ • StartSubtitlesCommand  │       │                             │    │
+│  │ • StopSubtitlesCommand   │       │                             │    │
+│  │ • RefreshDevicesCommand  │       │                             │    │
+│  └──────────────────────────┘       └─────────────────────────────┘    │
+│           │ Solicita servicios             │ Recibe resultados          │
+│           ↓                                ↓                           │
+└───────────────────────────────────────────────────────────────────────────┘
+           │
+           ↓
+┌─────────────────────────────────────────────────────────────────────────┐
+│                    CAPA DE SERVICIOS (Lógica de Negocio)                │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│  ┌──────────────────────────────┐  ┌──────────────────────────────┐   │
+│  │IAudioCaptureService          │  │ISpeechToTextService         │   │
+│  ├──────────────────────────────┤  ├──────────────────────────────┤   │
+│  │ ┌─ AudioCaptureService ─┐    │  │ ┌─ SpeechToTextService  ─┐   │   │
+│  │ │ • Captura micrófono    │    │  │ │ • Ejecuta Whisper      │   │   │
+│  │ │ • NAudio              │    │  │ │ • Transcripción        │   │   │
+│  │ │ • 16kHz, mono         │    │  │ │ • Detecta idioma       │   │   │
+│  │ │ • GetDevices()        │    │  │ │ • Parsea JSON           │   │   │
+│  │ │ • EventHandler        │    │  │ │ • Dispara evento        │   │   │
+│  │ └───────────────────────┘    │  │ └────────────────────────┘    │   │
+│  └──────────────────────────────┘  └──────────────────────────────┘   │
+│               │                               │                        │
+│  ┌──────────────────────────────┐  ┌──────────────────────────────┐   │
+│  │ITranslationService           │  │ILanguageDetectionService    │   │
+│  ├──────────────────────────────┤  ├──────────────────────────────┤   │
+│  │ ┌─ TranslationService ─┐     │  │ ┌─ LanguageDetectionSvc ─┐   │   │
+│  │ │ • Traduce texto       │     │  │ │ • Detecta es/en        │   │   │
+│  │ │ • es → en / en → es   │     │  │ │ • Heurística de palabras│  │   │
+│  │ │ • Mock actual         │     │  │ │ • Retorna código idioma │  │   │
+│  │ │ • Async compatible    │     │  │ │ • Hay confianza score   │  │   │
+│  │ └───────────────────────┘     │  │ └─────────────────────────┘   │   │
+│  └──────────────────────────────┘  └──────────────────────────────┘   │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+           │                               │
+           ↓                               ↓
+     ┌─────────────┐              ┌────────────────┐
+     │  Windows    │              │  Python/Whisper│
+     │  Audio API  │              │  (Externo)     │
+     │  (NAudio)   │              │                │
+     └─────────────┘              └────────────────┘
+           │                               │
+           ↓                               ↓
+     ┌─────────────────────────────────────────────┐
+     │         ORIGEN DE DATOS: MICRÓFONO/WHISPER  │
+     │                                             │
+     │        Entrada: Audio PCM 16kHz            │
+     │        Procesamiento: Whisper             │
+     │        Salida: Texto + Idioma Detectado   │
+     └─────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                      FLUJO DE DATOS EN TIEMPO REAL                      │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│  1. Usuario presiona "Iniciar Subtítulos"                               │
+│     ↓                                                                    │
+│  2. SettingsViewModel → StartSubtitles()                                │
+│     ↓                                                                    │
+│  3. AudioCaptureService.StartCapturingAsync()                           │
+│     ↓                                                                    │
+│  4. Micrófono captura audio continuamente                               │
+│     ↓                                                                    │
+│  5. Cada chunk de audio → SpeechToTextService                           │
+│     ↓                                                                    │
+│  6. Ejecuta: python whisper_wrapper.py audio.wav                        │
+│     ↓                                                                    │
+│  7. Whisper retorna: JSON {text, language, confidence}                  │
+│     ↓                                                                    │
+│  8. TranscriptionResult creado                                          │
+│     ↓                                                                    │
+│  9. SubtitleOverlayViewModel.HandleTranscriptionAsync()                 │
+│     ↓                                                                    │
+│  10. Si modo = Translate:                                               │
+│      - Detectar idioma actual                                           │
+│      - TranslationService.TranslateAsync()                              │
+│      - Obtener texto traducido                                          │
+│     ↓                                                                    │
+│  11. Actualizar CurrentSubtitle                                         │
+│     ↓                                                                    │
+│  12. INotifyPropertyChanged → SubtitleOverlayWindow                      │
+│     ↓                                                                    │
+│  13. Data Binding actualiza TextBlock en UI                             │
+│     ↓                                                                    │
+│  14. Usuario ve subtítulo en ventana flotante                           │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                       PATRÓN DE INYECCIÓN DE DEPENDENCIAS               │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│  App.xaml.cs (ConfigureServices)                                        │
+│  ├─ AddSingleton<SettingsViewModel>()                                   │
+│  ├─ AddSingleton<IAudioCaptureService, AudioCaptureService>             │
+│  ├─ AddSingleton<ISpeechToTextService, SpeechToTextService>             │
+│  ├─ AddSingleton<ITranslationService, TranslationService>               │
+│  ├─ AddSingleton<ILanguageDetectionService, LanguageDetectionService>   │
+│  ├─ AddSingleton<SettingsWindow>                                        │
+│  └─ AddTransient<SubtitleOverlayWindow>                                 │
+│                                                                           │
+│  Constructor Injection:                                                  │
+│  ┌────────────────────────────────────────┐                             │
+│  │public SettingsViewModel(                │                             │
+│  │  IAudioCaptureService audio,            │                             │
+│  │  ISpeechToTextService speech,           │                             │
+│  │  ITranslationService translation,       │                             │
+│  │  ILanguageDetectionService detection)   │                             │
+│  │{                                        │                             │
+│  │  // Automatic dependency resolution     │                             │
+│  │}                                        │                             │
+│  └────────────────────────────────────────┘                             │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│                       HERRAMIENTAS Y TECNOLOGÍAS                        │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                           │
+│  FRONTEND (Presentación)                                                │
+│  ├─ WPF (Windows Presentation Foundation)                              │
+│  ├─ XAML (eXtensible Application Markup Language)                      │
+│  └─ Data Binding MVVM                                                   │
+│                                                                           │
+│  BACKEND (Lógica)                                                       │
+│  ├─ C# .NET 8                                                           │
+│  ├─ async/await                                                         │
+│  ├─ Dependency Injection (Microsoft.Extensions.DependencyInjection)     │
+│  └─ INotifyPropertyChanged (MVVM)                                       │
+│                                                                           │
+│  AUDIO                                                                  │
+│  ├─ NAudio (captura de audio)                                           │
+│  └─ WAV format (16kHz, mono, 16-bit PCM)                               │
+│                                                                           │
+│  RECONOCIMIENTO DE VOZ                                                  │
+│  ├─ OpenAI Whisper (modelo local)                                       │
+│  ├─ Python 3.8+ (ejecución)                                             │
+│  └─ JSON (serialización de resultados)                                  │
+│                                                                           │
+│  TRADUCCIÓN (Futuro)                                                     │
+│  ├─ LibreTranslate (local)                                              │
+│  ├─ MyMemory API (online gratuita)                                      │
+│  └─ Modelos de IA locales                                               │
+│                                                                           │
+└───────────────────────────────────────────────────────────────────────────┘
+```

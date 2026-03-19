@@ -1,0 +1,67 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SubtitleGenerator.Views.SubtitleOverlayWindow"
+        Title="Subtítulos"
+        Width="800"
+        Height="100"
+        SystemDecorations="None"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        PointerPressed="Window_PointerPressed">
+
+    <Border CornerRadius="10"
+            Background="#1a1a1a"
+            BorderBrush="#007ACC"
+            BorderThickness="2"
+            Opacity="0.9"
+            Margin="10">
+
+        <Grid>
+            <!-- Contenido de Subtítulos -->
+            <StackPanel Orientation="Vertical" 
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Stretch"
+                        Margin="15">
+                
+                <!-- Texto del Subtítulo -->
+                <TextBlock x:Name="SubtitleText"
+                           Text="{Binding CurrentSubtitle}"
+                           FontSize="24"
+                           FontWeight="Bold"
+                           Foreground="#FFFFFF"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           LineHeight="32"
+                           MaxHeight="50"
+                           Margin="0,0,40,0"/>
+
+                <!-- Idioma Detectado -->
+                <TextBlock Text="{Binding DetectedLanguage, StringFormat={}Idioma: {0}}"
+                           FontSize="12"
+                           Foreground="#00FF00"
+                           TextAlignment="Center"
+                           Margin="0,5,0,0"
+                           Opacity="0.7"/>
+            </StackPanel>
+
+            <!-- Botón Cerrar (X) -->
+            <Button x:Name="CloseButton"
+                    Click="CloseButton_Click"
+                    Content="✕"
+                    Width="30"
+                    Height="30"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Top"
+                    Margin="5"
+                    Background="#E81828"
+                    Foreground="#FFFFFF"
+                    FontSize="16"
+                    FontWeight="Bold"
+                    BorderThickness="0"
+                    Cursor="Hand"/>
+        </Grid>
+
+    </Border>
+
+</Window>

@@ -1,0 +1,152 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="SubtitleGenerator.Views.MainWindow"
+        Title="Generador de Subtítulos - Configuración"
+        Width="600"
+        Height="550"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1E1E"
+        Foreground="#FFFFFF">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20" VerticalAlignment="Top">
+            
+            <!-- Título -->
+            <TextBlock Text="⚙️ Configuración de Subtítulos"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="#007ACC"
+                       Margin="0,0,0,15"/>
+
+            <!-- Selector de Dispositivo de Audio -->
+            <TextBlock Text="📻 Dispositivo de Audio:" FontWeight="Bold" Margin="0,0,0,5"/>
+            <Grid Margin="0,0,0,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ComboBox Grid.Column="0"
+                        ItemsSource="{Binding Devices}"
+                        SelectedItem="{Binding SelectedDevice}"
+                        Padding="10,5"
+                        Background="#252526"
+                        BorderBrush="#3E3E42"
+                        Margin="0,0,10,0">
+
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding Name}"
+                                    Foreground="White"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+
+                </ComboBox>
+                <Button Grid.Column="1"
+                        Command="{Binding RefreshDevicesCommand}"
+                        Content="🔄 Actualizar"
+                        Padding="15,5"
+                        Background="#007ACC"
+                        Foreground="#FFFFFF"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
+            </Grid>
+
+            <!-- Selector de Idioma -->
+            <TextBlock Text="🌐 Idioma de Origen:" FontWeight="Bold" Margin="0,0,0,5"/>
+            <ComboBox SelectedValue="{Binding SelectedLanguage}"
+                      Padding="10,5"
+                      Background="#252526"
+                      Foreground="#FFFFFF"
+                      BorderBrush="#3E3E42"
+                      Margin="0,0,0,15">
+                <ComboBoxItem>Auto</ComboBoxItem>
+                <ComboBoxItem>Spanish</ComboBoxItem>
+                <ComboBoxItem>English</ComboBoxItem>
+            </ComboBox>
+
+            <!-- Selector de Modo -->
+            <TextBlock Text="🔄 Modo de Traducción:" FontWeight="Bold" Margin="0,0,0,5"/>
+            <ComboBox SelectedValue="{Binding SelectedMode}"
+                      Padding="10,5"
+                      Background="#252526"
+                      Foreground="#FFFFFF"
+                      BorderBrush="#3E3E42"
+                      Margin="0,0,0,15">
+                <ComboBoxItem>Original</ComboBoxItem>
+                <ComboBoxItem>Translate</ComboBoxItem>
+            </ComboBox>
+
+            <!-- Velocidad de Actualización -->
+            <TextBlock Text="⏱️ Velocidad de Actualización (ms):" FontWeight="Bold" Margin="0,0,0,5"/>
+            <Slider Value="{Binding UpdateInterval}"
+                    Minimum="100"
+                    Maximum="2000"
+                    TickFrequency="100"
+                    IsSnapToTickEnabled="True"
+                    Foreground="#007ACC"
+                    Margin="0,0,0,5"/>
+            <TextBlock Text="{Binding UpdateInterval, StringFormat={}Intervalo: {0}ms}" Margin="0,0,0,15"/>
+
+            <!-- Ancho de Ventana Flotante -->
+            <TextBlock Text="📏 Ancho de Ventana (px):" FontWeight="Bold" Margin="0,0,0,5"/>
+            <Slider Value="{Binding FloatingWindowWidth}"
+                    Minimum="300"
+                    Maximum="1400"
+                    TickFrequency="100"
+                    IsSnapToTickEnabled="True"
+                    Foreground="#007ACC"
+                    Margin="0,0,0,5"/>
+            <TextBlock Text="{Binding FloatingWindowWidth, StringFormat={}Ancho: {0}px}" Margin="0,0,0,15"/>
+
+            <!-- Opacidad -->
+            <TextBlock Text="👁️ Opacidad:" FontWeight="Bold" Margin="0,0,0,5"/>
+            <Slider Value="{Binding OpacityLevel}"
+                    Minimum="0.3"
+                    Maximum="1.0"
+                    TickFrequency="0.1"
+                    IsSnapToTickEnabled="True"
+                    Foreground="#007ACC"
+                    Margin="0,0,0,5"/>
+            <TextBlock Text="{Binding OpacityLevel, StringFormat={}Opacidad: {0:P0}}" Margin="0,0,0,15"/>
+
+            <!-- Mensaje de Estado -->
+            <TextBlock Text="{Binding StatusMessage}"
+                       Foreground="#00FF00"
+                       FontStyle="Italic"
+                       Margin="0,0,0,20"/>
+
+            <!-- Botones de Control -->
+            <Grid Margin="0,0,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button Grid.Column="0"
+                        Command="{Binding StartSubtitlesCommand}"
+                        Content="▶️ Iniciar Subtítulos"
+                        Padding="15,15"
+                        FontSize="14"
+                        FontWeight="Bold"
+                        Background="#07A64D"
+                        Foreground="#FFFFFF"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Margin="0,0,5,0"/>
+                <Button Grid.Column="1"
+                        Command="{Binding StopSubtitlesCommand}"
+                        Content="⏹️ Detener"
+                        Padding="15,15"
+                        FontSize="14"
+                        FontWeight="Bold"
+                        Background="#E81828"
+                        Foreground="#FFFFFF"
+                        BorderThickness="0"
+                        Cursor="Hand"
+                        Margin="5,0,0,0"/>
+            </Grid>
+
+        </StackPanel>
+    </ScrollViewer>
+
+</Window>
